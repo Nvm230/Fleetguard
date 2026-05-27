@@ -50,6 +50,15 @@ Una plataforma full-stack lista para producción para el monitoreo y gestión de
 
 ## Variables de Entorno (Requerido para Compilar)
 
+> [!IMPORTANT]
+> **El archivo `.env` NO está incluido en el repositorio por razones de seguridad.**
+> Si intentas compilar o levantar el proyecto sin crear el archivo `.env` en la raíz (y/o en la carpeta `backend`), la compilación fallará debido a la falta de variables de entorno críticas (especialmente en producción).
+> 
+> Para solucionarlo rápidamente, ejecuta el siguiente comando en la raíz del proyecto antes de compilar:
+> ```bash
+> cp .env.example .env
+> ```
+
 Por motivos de seguridad, los archivos activos `.env` están ignorados en Git y no se suben al repositorio público. **Para que el proyecto compile y se ejecute correctamente**, debes crear un archivo llamado `.env` en la raíz del proyecto (o copiar `.env.example`) y definir los siguientes parámetros obligatorios:
 
 | Variable | Descripción | Valor de Ejemplo / Defecto |
