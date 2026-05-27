@@ -1,8 +1,8 @@
-# 🚛 FleetGuard Pro
+# FleetGuard Pro
 
-**Professional Heavy Fleet Telemetry & Monitoring Platform**
+**Plataforma Profesional de Telemetría y Monitoreo de Flota Pesada**
 
-A production-ready, full-stack platform for monitoring and managing mining/logistics truck fleets — featuring real-time telemetry, automated alerts, maintenance management, and interactive dashboards.
+Una plataforma full-stack lista para producción para el monitoreo y gestión de flotas de camiones de minería y logística — con telemetría en tiempo real, alertas automatizadas, gestión de mantenimientos y paneles interactivos.
 
 ![FleetGuard Pro](https://img.shields.io/badge/FleetGuard-Pro-00bfff?style=for-the-badge&logo=data:image/svg+xml;base64,...)
 ![NestJS](https://img.shields.io/badge/NestJS-10+-E0234E?style=for-the-badge&logo=nestjs)
@@ -12,316 +12,275 @@ A production-ready, full-stack platform for monitoring and managing mining/logis
 
 ---
 
-## ✨ Features
+## Características
 
-- **Real-time Telemetry** — WebSocket-powered live data: RPM, temperature, speed, fuel, pressure, fault codes
-- **Automated Alerts** — Threshold-based alert generation with severity levels (LOW → CRITICAL)
-- **Vehicle Management** — Full CRUD with filters, pagination, soft delete, and status tracking
-- **Maintenance Module** — Preventive & corrective maintenance scheduling and tracking
-- **Reports & Export** — Excel export for alerts and maintenance records
-- **Data Simulator** — Auto-generates realistic telemetry data every 5 seconds (no hardware needed)
-- **JWT Authentication** — Secure login with refresh tokens and RBAC (Admin/Supervisor/Technician)
-- **Dark Industrial UI** — Glassmorphism dashboard with Framer Motion animations
-- **Swagger API Docs** — Auto-generated at `/api/docs`
+- **Telemetría en Tiempo Real** — Datos en vivo mediante WebSockets: RPM, temperatura, velocidad, nivel de combustible, presión de aceite y códigos de falla activos.
+- **Alertas Automatizadas** — Generación de alertas basadas en umbrales de sensores con niveles de severidad (BAJA -> CRÍTICA).
+- **Gestión de Vehículos** — ABM (CRUD) completo con filtros de estado, sitio, paginación del lado del servidor y borrado lógico (soft delete).
+- **Módulo de Mantenimiento** — Programación, asignación de técnicos y seguimiento de mantenimientos preventivos, correctivos y predictivos con costes.
+- **Reportes y Exportación** — Exportación automatizada a hojas de cálculo Excel (.xlsx) para Alertas e Historial de Mantenimientos.
+- **Simulador de Datos** — Genera telemetría y eventos mecánicos aleatorios de manera automática cada 5 segundos para simular operación real.
+- **Autenticación JWT** — Acceso seguro basado en roles (Administrador, Supervisor, Técnico) y renovación automática mediante Refresh Tokens.
+- **Interfaz Oscura Industrial** — Diseño premium con glassmorphism, efectos de brillo de sensores y animaciones fluidas con Framer Motion.
+- **Documentación Swagger** — API completamente documentada de forma automática y disponible en `/api/docs`.
 
 ---
 
-## 🏗 Architecture
+## Arquitectura del Sistema
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                        NGINX (Port 80)                      │
-│              Reverse Proxy + WebSocket Passthrough          │
+│                        NGINX (Puerto 80)                    │
+│              Proxy Reverso + Soporte para WebSockets        │
 └────────────────┬────────────────────┬───────────────────────┘
                  │                    │
-    ┌────────────▼────────┐  ┌────────▼───────────────────────┐
-    │   Next.js 15        │  │      NestJS Backend             │
-    │   Frontend          │  │   REST API + WebSockets         │
-    │   Port 3000         │  │        Port 3001                │
-    └─────────────────────┘  └─────────────┬──────────────────┘
-                                           │
-                              ┌────────────▼──────────────────┐
-                              │      PostgreSQL 16             │
-                              │    Prisma ORM + Migrations     │
-                              └───────────────────────────────┘
+     ┌────────────▼────────┐  ┌────────▼───────────────────────┐
+     │   Next.js 15        │  │      NestJS Backend             │
+     │   Frontend          │  │   REST API + WebSockets         │
+     │   Puerto 3000       │  │        Puerto 3001                │
+     └─────────────────────┘  └─────────────┬──────────────────┘
+                                            │
+                               ┌────────────▼──────────────────┐
+                               │      PostgreSQL 16             │
+                               │    Prisma ORM + Migraciones     │
+                               └───────────────────────────────┘
 ```
 
 ---
 
-## 🚀 Quick Start (Docker)
+## Variables de Entorno (Requerido para Compilar)
 
-### Prerequisites
+Por motivos de seguridad, los archivos activos `.env` están ignorados en Git y no se suben al repositorio público. **Para que el proyecto compile y se ejecute correctamente**, debes crear un archivo llamado `.env` en la raíz del proyecto (o copiar `.env.example`) y definir los siguientes parámetros obligatorios:
+
+| Variable | Descripción | Valor de Ejemplo / Defecto |
+|---|---|---|
+| `POSTGRES_USER` | Usuario de la base de datos PostgreSQL | `fleetguard` |
+| `POSTGRES_PASSWORD` | Contraseña del usuario de PostgreSQL | `fleetguard123` |
+| `POSTGRES_DB` | Nombre de la base de datos de la plataforma | `fleetguard_db` |
+| `DATABASE_URL` | Cadena de conexión para Prisma ORM | `postgresql://fleetguard:fleetguard123@localhost:5432/fleetguard_db` |
+| `JWT_SECRET` | Clave secreta para firmar los Tokens de Acceso | `fleetguard-super-secret-jwt-key-change-in-production` |
+| `JWT_REFRESH_SECRET` | Clave secreta para firmar los Refresh Tokens | `fleetguard-refresh-secret-key-change-in-production` |
+| `JWT_EXPIRES_IN` | Tiempo de expiración del Token de Acceso | `15m` |
+| `JWT_REFRESH_EXPIRES_IN` | Tiempo de expiración del Refresh Token | `7d` |
+| `PORT` | Puerto de escucha del servidor NestJS | `3001` |
+| `NODE_ENV` | Entorno de ejecución de Node | `development` |
+| `NEXT_PUBLIC_API_URL` | Endpoint de la API consumido por Next.js | `http://localhost:3001/api` |
+| `NEXT_PUBLIC_WS_URL` | Dirección del WebSocket consumido por Next.js | `http://localhost:3001` |
+
+---
+
+## Inicio Rápido (Docker)
+
+### Requisitos Previos
 - Docker 24+
 - Docker Compose 2.20+
 
-### 1. Clone and configure
+### 1. Clonar y configurar variables de entorno
 ```bash
-git clone https://github.com/yourusername/fleetguard-pro.git
+git clone https://github.com/tuusuario/fleetguard-pro.git
 cd fleetguard-pro
 cp .env.example .env
 ```
 
-### 2. Launch with Docker Compose
+### 2. Levantar la plataforma con Docker Compose
 ```bash
 docker-compose up --build
 ```
 
-> The first launch will:
-> - Start PostgreSQL, backend, frontend and Nginx
-> - Run Prisma migrations automatically
-> - Seed the database with demo data and vehicles
-> - Start the telemetry simulator (data every 5 seconds)
+> Nota sobre el primer arranque:
+> El contenedor de base de datos se inicializará, Nginx enrutará el puerto 80, Prisma ejecutará las migraciones e inyectará los camiones, técnicos y órdenes de mantenimiento de demostración (`db seed`) y el simulador de telemetría comenzará a inyectar lecturas cada 5 segundos de forma automática.
 
-### 3. Access the platform
-| Service | URL |
+### 3. Direcciones del Servicio
+| Servicio | URL de Acceso |
 |---|---|
-| 🖥 Frontend Dashboard | http://localhost |
-| 🔌 Backend API | http://localhost/api |
-| 📚 Swagger Docs | http://localhost/api/docs |
-| 🗄 PostgreSQL | localhost:5432 |
+| Panel del Frontend (Dashboard) | http://localhost |
+| REST API (Backend) | http://localhost/api |
+| Documentación Swagger | http://localhost/api/docs |
+| Base de Datos PostgreSQL | localhost:5432 |
 
 ---
 
-## 👤 Demo Credentials
+## Credenciales de Demostración
 
-| Role | Email | Password |
+| Rol | Correo Electrónico | Contraseña |
 |---|---|---|
-| Admin | admin@fleetguard.com | Admin@123 |
+| Administrador | admin@fleetguard.com | Admin@123 |
 | Supervisor | supervisor@fleetguard.com | Supervisor@123 |
-| Technician | tecnico@fleetguard.com | Tech@123 |
+| Técnico | tecnico@fleetguard.com | Tech@123 |
 
 ---
 
-## 🛠 Local Development (Without Docker)
+## Desarrollo Local (Sin Docker)
 
-### Backend
+### Backend (NestJS)
 ```bash
 cd backend
 npm install
-cp .env.example .env    # Configure DATABASE_URL
+cp .env.example .env    # Configurar DATABASE_URL local
 npx prisma migrate dev
 npx prisma db seed
 npm run start:dev
 ```
 
-### Frontend
+### Frontend (Next.js)
 ```bash
 cd frontend
 npm install
-# Create .env.local with API URLs
 npm run dev
 ```
 
 ---
 
-## 📁 Project Structure
+## Estructura del Proyecto
 
 ```
 fleetguard-pro/
-├── frontend/                    # Next.js 15 App
+├── frontend/                    # Aplicación Next.js 15
 │   └── src/
-│       ├── app/                 # App Router pages
-│       │   ├── login/           # Auth page
-│       │   ├── dashboard/       # Main dashboard
-│       │   ├── vehicles/        # Vehicle management
-│       │   ├── telemetry/       # Real-time telemetry
-│       │   ├── alerts/          # Alert system
-│       │   ├── maintenance/     # Maintenance module
-│       │   ├── reports/         # Reports & export
-│       │   └── settings/        # System settings
-│       ├── components/          # Reusable UI components
-│       ├── services/            # Axios API services
-│       ├── hooks/               # Custom React hooks
-│       ├── store/               # Zustand state stores
-│       └── types/               # TypeScript definitions
+│       ├── app/                 # Enrutamiento App Router
+│       │   ├── login/           # Pantalla de acceso
+│       │   ├── dashboard/       # Dashboard interactivo
+│       │   ├── vehicles/        # Control de vehículos (CRUD)
+│       │   ├── telemetry/       # Centro de telemetría y gráficos
+│       │   ├── alerts/          # Centro de alertas
+│       │   ├── maintenance/     # Gestión de mantenimientos (CRUD)
+│       │   ├── reports/         # Hojas de reportes Excel
+│       │   └── settings/        # Consola del simulador
+│       ├── components/          # Elementos de interfaz reutilizables
+│       ├── services/            # Peticiones Axios y endpoints
+│       ├── hooks/               # React hooks personalizados (WebSockets)
+│       ├── store/               # Zustand global state (Auth, Telemetry)
+│       └── types/               # Tipados TypeScript
 │
-├── backend/                     # NestJS API
+├── backend/                     # API de NestJS
 │   └── src/
-│       ├── auth/                # JWT auth + RBAC
-│       ├── users/               # User management
-│       ├── vehicles/            # Vehicle CRUD
-│       ├── telemetry/           # Telemetry ingestion
-│       ├── alerts/              # Alert system
-│       ├── maintenance/         # Maintenance records
-│       ├── reports/             # Excel report generation
-│       ├── websocket/           # Socket.IO gateway
-│       ├── simulator/           # Data simulator (cron)
-│       └── prisma/              # Database service
+│       ├── auth/                # JWT auth, estrategias y RBAC
+│       ├── users/               # Control de usuarios y técnicos
+│       ├── vehicles/            # Gestión de camiones mineros
+│       ├── telemetry/           # Ingestión de datos de sensores
+│       ├── alerts/              # Motor de alertas automáticas
+│       ├── maintenance/         # Registro de órdenes de taller
+│       ├── reports/             # Exportación Excel estilizada
+│       ├── websocket/           # Gateway de Socket.IO
+│       └── simulator/           # Cron job de telemetría automática (5s)
 │
 ├── nginx/
-│   └── nginx.conf               # Reverse proxy config
+│   └── nginx.conf               # Proxy reverso y pasarela de WebSockets
 │
-├── docker-compose.yml           # Development
-├── docker-compose.prod.yml      # Production
-├── .env.example                 # Environment template
+├── docker-compose.yml           # Entorno de desarrollo
+├── docker-compose.prod.yml      # Entorno de producción
+├── .env.example                 # Plantilla de variables de entorno
 └── README.md
 ```
 
 ---
 
-## 🔌 API Endpoints
+## Endpoints de la API (REST)
 
-### Authentication
-| Method | Endpoint | Description |
+### Autenticación
+| Método | Endpoint | Descripción |
 |---|---|---|
-| POST | /api/auth/login | Login with email/password |
-| POST | /api/auth/logout | Logout (invalidate token) |
-| POST | /api/auth/refresh | Refresh access token |
-| GET | /api/auth/me | Get current user |
+| POST | /api/auth/login | Iniciar sesión y obtener tokens |
+| POST | /api/auth/logout | Cerrar sesión e invalidar tokens |
+| POST | /api/auth/refresh | Renovar Token de Acceso expirado |
+| GET | /api/auth/me | Obtener datos del perfil actual |
 
-### Vehicles
-| Method | Endpoint | Description |
+### Vehículos
+| Método | Endpoint | Descripción |
 |---|---|---|
-| GET | /api/vehicles | List all vehicles (paginated) |
-| POST | /api/vehicles | Create vehicle |
-| GET | /api/vehicles/:id | Get vehicle by ID |
-| PATCH | /api/vehicles/:id | Update vehicle |
-| DELETE | /api/vehicles/:id | Soft delete vehicle |
-| GET | /api/vehicles/stats | Fleet statistics |
+| GET | /api/vehicles | Lista paginada y filtrada de vehículos |
+| POST | /api/vehicles | Registrar una nueva unidad vehicular |
+| GET | /api/vehicles/:id | Obtener ficha de vehículo por ID |
+| PATCH | /api/vehicles/:id | Actualizar datos de vehículo por ID |
+| DELETE | /api/vehicles/:id | Borrado lógico de vehículo por ID |
+| GET | /api/vehicles/stats | Estadísticas generales de la flota |
 
-### Telemetry
-| Method | Endpoint | Description |
+### Telemetría
+| Método | Endpoint | Descripción |
 |---|---|---|
-| POST | /api/telemetry | Ingest telemetry data |
-| GET | /api/telemetry/vehicle/:id | Historical telemetry |
-| GET | /api/telemetry/vehicle/:id/latest | Latest reading |
-| GET | /api/telemetry/stats/dashboard | Dashboard stats |
+| POST | /api/telemetry | Ingesta manual de paquete de telemetría |
+| GET | /api/telemetry/vehicle/:id | Historial cronológico del camión |
+| GET | /api/telemetry/vehicle/:id/latest | Última lectura de sensores recibida |
+| GET | /api/telemetry/stats/dashboard | Métricas medias del dashboard |
 
-### Alerts
-| Method | Endpoint | Description |
+### Alertas
+| Método | Endpoint | Descripción |
 |---|---|---|
-| GET | /api/alerts | List alerts (paginated + filtered) |
-| GET | /api/alerts/stats | Alert statistics |
-| GET | /api/alerts/by-day | Alerts per day (last 7 days) |
-| PATCH | /api/alerts/:id/resolve | Resolve alert |
-| PATCH | /api/alerts/:id/acknowledge | Acknowledge alert |
+| GET | /api/alerts | Lista paginada y filtrada de alertas |
+| GET | /api/alerts/stats | Conteo y severidades de alertas activas |
+| GET | /api/alerts/by-day | Histórico de alertas de los últimos 7 días |
+| PATCH | /api/alerts/:id/resolve | Resolver alerta (quitar bandera de error) |
+| PATCH | /api/alerts/:id/acknowledge | Reconocer alerta (en revisión) |
 
-### Maintenance
-| Method | Endpoint | Description |
+### Mantenimientos
+| Método | Endpoint | Descripción |
 |---|---|---|
-| GET | /api/maintenance | List records (paginated) |
-| POST | /api/maintenance | Create record |
-| PATCH | /api/maintenance/:id | Update record |
-| PATCH | /api/maintenance/:id/complete | Mark as complete |
+| GET | /api/maintenance | Lista de mantenimientos paginados |
+| POST | /api/maintenance | Registrar/programar orden de taller |
+| PATCH | /api/maintenance/:id | Editar/actualizar datos del mantenimiento |
+| PATCH | /api/maintenance/:id/complete | Completar mantenimiento con notas |
 
-### Reports
-| Method | Endpoint | Description |
+### Reportes
+| Método | Endpoint | Descripción |
 |---|---|---|
-| GET | /api/reports/export/alerts | Export alerts to Excel |
-| GET | /api/reports/export/maintenance | Export maintenance to Excel |
-| GET | /api/reports/fleet-summary | Fleet summary data |
+| GET | /api/reports/export/alerts | Descargar Excel (.xlsx) de alertas activas |
+| GET | /api/reports/export/maintenance | Descargar Excel (.xlsx) de mantenimientos |
+| GET | /api/reports/fleet-summary | Resumen ejecutivo de flota |
 
 ---
 
-## 🔌 WebSocket Events
+## Eventos de WebSockets (En Vivo)
 
-Connect to: `ws://localhost:3001/fleet` (Socket.IO)
+Conexión directa mediante Socket.IO a: `ws://localhost:3001/fleet`
 
-| Event | Direction | Description |
+| Evento | Dirección | Descripción |
 |---|---|---|
-| `subscribe-vehicle` | Client → Server | Subscribe to vehicle telemetry |
-| `unsubscribe-vehicle` | Client → Server | Unsubscribe from vehicle |
-| `telemetry` | Server → Client | Real-time telemetry for subscribed vehicle |
-| `telemetry-global` | Server → Client | Telemetry broadcast for all vehicles |
-| `alert` | Server → Client | New alert notification |
+| `subscribe-vehicle` | Cliente -> Servidor | Suscribirse a telemetría de un camión |
+| `unsubscribe-vehicle` | Cliente -> Servidor | Cancelar suscripción a telemetría |
+| `telemetry` | Servidor -> Cliente | Paquete de telemetría del camión suscrito |
+| `telemetry-global` | Servidor -> Cliente | Transmisión global de telemetría de la flota |
+| `alert` | Servidor -> Cliente | Alerta mecánica en vivo del motor de reglas |
 
 ---
 
-## ⚙️ Environment Variables
+## Simulador de Telemetría
 
-| Variable | Description | Default |
-|---|---|---|
-| `DATABASE_URL` | PostgreSQL connection string | (required) |
-| `JWT_SECRET` | JWT signing secret | (required) |
-| `JWT_REFRESH_SECRET` | Refresh token secret | (required) |
-| `JWT_EXPIRES_IN` | Access token expiry | 15m |
-| `JWT_REFRESH_EXPIRES_IN` | Refresh token expiry | 7d |
-| `PORT` | Backend server port | 3001 |
-| `NEXT_PUBLIC_API_URL` | Frontend → Backend API URL | http://localhost:3001/api |
-| `NEXT_PUBLIC_WS_URL` | Frontend → WebSocket URL | http://localhost:3001 |
+El simulador genera telemetría e incidencias de forma automática cada 5 segundos para todos los camiones activos. 
 
----
+**Parámetros dinámicos simulados:**
+- RPM (rango 600–3200, con eventos aleatorios de sobrerevolución).
+- Temperatura del motor (rango 60–110°C, con calentamientos).
+- Velocidad (rango 0–100 km/h).
+- Nivel de combustible (disminución paulatina).
+- Presión de aceite (rango 1–8 bar, con caídas críticas de presión).
+- Códigos de falla aleatorios (P0217, P0524, etc.) inyectados en cabina.
 
-## 🛡 Tech Stack
-
-### Frontend
-- **Next.js 15** — App Router, TypeScript, SSR
-- **TailwindCSS** — Utility-first styling
-- **shadcn/ui** — Accessible component library
-- **Framer Motion** — Smooth animations
-- **Recharts** — Interactive charts
-- **Zustand** — Lightweight global state
-- **Socket.IO Client** — WebSocket real-time updates
-- **Axios** — HTTP client with interceptors
-
-### Backend
-- **NestJS** — Enterprise Node.js framework
-- **TypeScript** — Strict typing throughout
-- **Prisma ORM** — Type-safe database access
-- **PostgreSQL** — Primary database
-- **Socket.IO** — WebSocket server
-- **Passport + JWT** — Authentication
-- **Swagger** — Auto-generated API docs
-- **ExcelJS** — Excel report generation
-- **@nestjs/schedule** — Cron job simulator
-
-### Infrastructure
-- **Docker** — Containerization
-- **Docker Compose** — Multi-service orchestration
-- **Nginx** — Reverse proxy + WebSocket passthrough
+Se puede encender, apagar o modificar la simulación desde la sección **Configuración** de la plataforma, o mediante el endpoint `POST /api/simulator/toggle`.
 
 ---
 
-## 📊 Database Schema
-
-```
-User ──────────────── Maintenance
-  │
-Vehicle ─┬──────────── Telemetry
-         ├──────────── Alert
-         └──────────── Maintenance
-```
-
----
-
-## 🧪 Simulator
-
-The built-in data simulator automatically generates realistic telemetry every 5 seconds for all ACTIVE/ALERT vehicles.
-
-**Simulated parameters:**
-- RPM (600–3200 range, with occasional overrev events)
-- Engine temperature (60–110°C, with heat events)
-- Speed (0–100 km/h)
-- Fuel level (decreasing over time)
-- Oil pressure (with low-pressure events)
-- Random fault codes (P0217, P0524, etc.)
-
-Control via: **Settings page** or `POST /api/simulator/toggle`
-
----
-
-## 🚀 Production Deployment
+## Despliegue en Producción
 
 ```bash
-# Build production images
+# Compilar e iniciar contenedores optimizados
 docker-compose -f docker-compose.prod.yml up --build -d
 
-# Run migrations only
+# Ejecutar migraciones en la base de datos de producción
 docker-compose exec backend npx prisma migrate deploy
 
-# View logs
+# Inspeccionar logs del backend en vivo
 docker-compose logs -f backend
 ```
 
 ---
 
-## 📄 License
+## Licencia
 
-MIT License — Free to use, modify, and distribute.
+Este proyecto cuenta con la Licencia MIT — Siéntete libre de utilizarlo, modificarlo y distribuirlo de forma gratuita.
 
 ---
 
 <div align="center">
-  <strong>Built with ❤️ for mining & logistics operations</strong><br>
-  <sub>FleetGuard Pro — Real-time fleet intelligence</sub>
+  <strong>Desarrollado para operaciones de minería y logística pesada</strong><br>
+  <sub>FleetGuard Pro — Inteligencia operativa en tiempo real</sub>
 </div>
