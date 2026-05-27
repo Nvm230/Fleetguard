@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SUPERVISOR
+  TECHNICIAN
+}
+
+enum VehicleStatus {
+  ACTIVE
+  MAINTENANCE
+  ALERT
+  OFFLINE
+  INACTIVE
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AlertStatus {
+  ACTIVE
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum MaintenanceType {
+  PREVENTIVE
+  CORRECTIVE
+  PREDICTIVE
+  EMERGENCY
+}
+
+enum MaintenanceStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  name         String
+  password     String
+  role         Role          @default(TECHNICIAN)
+  isActive     Boolean       @default(true)
+  refreshToken String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  maintenances Maintenance[]
+
+  @@map("users")
+}
+
+model Vehicle {
+  id           String        @id @default(uuid())
+  code         String        @unique
+  plate        String        @unique
+  site         String
+  model        String
+  brand        String
+  year         Int
+  horometer    Float         @default(0)
+  mileage      Float         @default(0)
+  status       VehicleStatus @default(ACTIVE)
+  observations String?
+  isDeleted    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  telemetry    Telemetry[]
+  alerts       Alert[]
+  maintenances Maintenance[]
+
+  @@map("vehicles")
+}
+
+model Telemetry {
+  id              String   @id @default(uuid())
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+  rpm             Float
+  temperature     Float
+  speed           Float
+  fuelLevel       Float
+  fuelConsumption Float
+  pressure        Float
+  mileage         Float
+  horometer       Float
+  faultCodes      String[]
+  latitude        Float?
+  longitude       Float?
+  timestamp       DateTime @default(now())
+
+  @@index([vehicleId, timestamp])
+  @@map("telemetry")
+}
+
+model Alert {
+  id         String        @id @default(uuid())
+  vehicleId  String
+  vehicle    Vehicle       @relation(fields: [vehicleId], references: [id])
+  type       String
+  severity   AlertSeverity
+  status     AlertStatus   @default(ACTIVE)
+  message    String
+  value      Float?
+  threshold  Float?
+  resolvedAt DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([vehicleId, createdAt])
+  @@map("alerts")
+}
+
+model Maintenance {
+  id            String            @id @default(uuid())
+  vehicleId     String
+  vehicle       Vehicle           @relation(fields: [vehicleId], references: [id])
+  userId        String
+  user          User              @relation(fields: [userId], references: [id])
+  type          MaintenanceType
+  status        MaintenanceStatus @default(SCHEDULED)
+  system        String
+  description   String
+  severity      AlertSeverity
+  scheduledDate DateTime
+  completedDate DateTime?
+  observations  String?
+  cost          Float?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([vehicleId, scheduledDate])
+  @@map("maintenances")
+}
+
+model Report {
+  id        String   @id @default(uuid())
+  type      String
+  title     String
+  parameters Json
+  fileUrl   String?
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@map("reports")
+}

@@ -1,0 +1,101 @@
+import { VehiclesService } from './vehicles.service';
+import { CreateVehicleDto } from './dto/create-vehicle.dto';
+import { UpdateVehicleDto } from './dto/update-vehicle.dto';
+import { QueryVehicleDto } from './dto/query-vehicle.dto';
+export declare class VehiclesController {
+    private vehiclesService;
+    constructor(vehiclesService: VehiclesService);
+    create(dto: CreateVehicleDto): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        code: string;
+        plate: string;
+        site: string;
+        model: string;
+        brand: string;
+        year: number;
+        horometer: number;
+        mileage: number;
+        status: import(".prisma/client").$Enums.VehicleStatus;
+        observations: string | null;
+        isDeleted: boolean;
+    }>;
+    findAll(q: QueryVehicleDto): Promise<{
+        data: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            code: string;
+            plate: string;
+            site: string;
+            model: string;
+            brand: string;
+            year: number;
+            horometer: number;
+            mileage: number;
+            status: import(".prisma/client").$Enums.VehicleStatus;
+            observations: string | null;
+            isDeleted: boolean;
+        }[];
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    }>;
+    getStats(): Promise<{
+        total: number;
+        active: number;
+        maintenance: number;
+        alert: number;
+        offline: number;
+    }>;
+    findOne(id: string): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        code: string;
+        plate: string;
+        site: string;
+        model: string;
+        brand: string;
+        year: number;
+        horometer: number;
+        mileage: number;
+        status: import(".prisma/client").$Enums.VehicleStatus;
+        observations: string | null;
+        isDeleted: boolean;
+    }>;
+    update(id: string, dto: UpdateVehicleDto): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        code: string;
+        plate: string;
+        site: string;
+        model: string;
+        brand: string;
+        year: number;
+        horometer: number;
+        mileage: number;
+        status: import(".prisma/client").$Enums.VehicleStatus;
+        observations: string | null;
+        isDeleted: boolean;
+    }>;
+    remove(id: string): Promise<{
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        code: string;
+        plate: string;
+        site: string;
+        model: string;
+        brand: string;
+        year: number;
+        horometer: number;
+        mileage: number;
+        status: import(".prisma/client").$Enums.VehicleStatus;
+        observations: string | null;
+        isDeleted: boolean;
+    }>;
+}
